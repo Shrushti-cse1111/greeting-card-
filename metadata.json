@@ -1,0 +1,6 @@
+{
+  "name": "Merry Christmas 3D Greeting Card",
+  "description": "Interactive mobile-first 3D Christmas greeting card with Santa, Carol of the Bells melody, and six surprise gifts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

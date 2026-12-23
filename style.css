@@ -1,0 +1,904 @@
+/* ==========================================================================
+   Merry Christmas 3D Greeting Card — Luxury Scrapbook & Mall Decor Styling
+   Rich Palette: Ruby Red, Emerald, Burnished Gold, Royal Purple, Snowy White
+   ========================================================================== */
+
+:root {
+  --bg-deep: #16092a;
+  --bg-plum: #2c1252;
+  --bg-emerald: #064e3b;
+  --ruby: #b91c2c;
+  --ruby-bright: #dc2626;
+  --emerald: #059669;
+  --gold: #d4af37;
+  --gold-bright: #f6d365;
+  --gold-soft: #fde68a;
+  --purple: #6d28d9;
+  --snow: #f8fafc;
+  --parchment: #fdf7ec;
+  --ink: #2b1824;
+  --ink-soft: #5c3a47;
+
+  --font-display: 'Dancing Script', Georgia, 'Times New Roman', serif;
+  --font-hand: 'Caveat', Georgia, cursive;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 24%, #3c1868 0%, #1d0c38 52%, #0e1e26 100%);
+  color: var(--snow);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   App Shell & Fullscreen Canvas
+   -------------------------------------------------------------------------- */
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.scene-mount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  touch-action: none;
+  cursor: grab;
+}
+
+.scene-mount:active {
+  cursor: grabbing;
+}
+
+.scene-mount canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* --------------------------------------------------------------------------
+   Decorative Upper Fairy Light Garland
+   -------------------------------------------------------------------------- */
+.fairy-garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(46px, 7vh, 72px);
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.garland-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bulb {
+  animation: twinkleBulb 2.8s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.b-gold { fill: #fde68a; animation-delay: 0s; }
+.b-red { fill: #fca5a5; animation-delay: 0.4s; }
+.b-white { fill: #ffffff; animation-delay: 0.9s; }
+.b-emerald { fill: #6ee7b7; animation-delay: 1.3s; }
+.b-purple { fill: #d8b4fe; animation-delay: 1.7s; }
+
+@keyframes twinkleBulb {
+  0% { opacity: 0.55; transform: scale(0.88); }
+  100% { opacity: 1; transform: scale(1.22); }
+}
+
+/* --------------------------------------------------------------------------
+   Top Chrome (Minimal — Single Row)
+   -------------------------------------------------------------------------- */
+.top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(10px + var(--safe-top)) 16px 8px;
+  pointer-events: none;
+}
+
+.brand-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 4.5vw, 1.55rem);
+  font-weight: 700;
+  color: var(--gold-soft);
+  text-shadow: 0 2px 10px rgba(10, 4, 24, 0.72);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(246, 211, 101, 0.65);
+  background: rgba(30, 14, 58, 0.82);
+  color: var(--gold-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.18s var(--ease-settle), background-color 0.18s ease, border-color 0.18s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.icon-btn:hover {
+  background: rgba(59, 26, 108, 0.92);
+  border-color: var(--gold-bright);
+  transform: scale(1.05);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+.icon-btn:focus-visible,
+.glow-cta:focus-visible,
+.ghost-btn:focus-visible,
+.gift-chip-btn:focus-visible,
+.fb-gift-box:focus-visible,
+.fb-santa-btn:focus-visible {
+  outline: 3px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   Overlay Screens (Screens 1, 2, 3)
+   No backdrop-filter over WebGL canvas to keep software & Android smooth
+   -------------------------------------------------------------------------- */
+.overlay-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(60px + var(--safe-top)) 16px calc(14px + var(--safe-bottom));
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s var(--ease-settle), visibility 0.45s ease;
+}
+
+.overlay-screen.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.welcome-top,
+.gifts-top {
+  text-align: center;
+  max-width: 560px;
+  pointer-events: none;
+}
+
+.display-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 10.5vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.05;
+  color: #fff6d6;
+  text-shadow:
+    0 2px 0 rgba(120, 62, 16, 0.55),
+    0 6px 22px rgba(245, 200, 76, 0.42),
+    0 2px 12px rgba(10, 4, 24, 0.85);
+  text-wrap: balance;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8.2vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff6d6;
+  text-shadow: 0 3px 16px rgba(10, 4, 24, 0.85);
+  text-wrap: balance;
+}
+
+.subtitle-text {
+  font-family: var(--font-hand);
+  font-size: clamp(1.2rem, 4.6vw, 1.55rem);
+  font-weight: 600;
+  color: rgba(248, 250, 252, 0.92);
+  margin-top: 4px;
+  text-shadow: 0 2px 10px rgba(10, 4, 24, 0.85);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Bottom Dock & Buttons (Thumb-zone friendly >= 48px)
+   -------------------------------------------------------------------------- */
+.welcome-bottom,
+.bottom-dock {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.dock-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.dock-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+}
+
+.glow-cta {
+  appearance: none;
+  border: 2px solid var(--gold-soft);
+  border-radius: 999px;
+  min-height: 50px;
+  padding: 12px 28px;
+  background: linear-gradient(135deg, #c81e30 0%, #8f1120 55%, #6d1035 100%);
+  color: #fffdf5;
+  font-family: var(--font-hand);
+  font-size: clamp(1.38rem, 5vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow:
+    0 0 22px rgba(246, 211, 101, 0.45),
+    0 8px 24px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.18s var(--ease-settle), box-shadow 0.2s ease, filter 0.2s ease;
+  animation: gentleGlow 2.8s ease-in-out infinite;
+}
+
+.glow-cta:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.07);
+}
+
+.glow-cta:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+@keyframes gentleGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 18px rgba(246, 211, 101, 0.42),
+      0 8px 24px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 32px rgba(246, 211, 101, 0.78),
+      0 8px 26px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+}
+
+.ghost-btn {
+  appearance: none;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(246, 211, 101, 0.6);
+  background: rgba(24, 12, 46, 0.82);
+  color: var(--gold-soft);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.16s var(--ease-settle), background-color 0.16s ease;
+}
+
+.ghost-btn:hover {
+  background: rgba(54, 24, 96, 0.92);
+  transform: translateY(-1px);
+}
+
+.ghost-btn:active {
+  transform: scale(0.96);
+}
+
+.hint-text {
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: rgba(248, 250, 252, 0.84);
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+}
+
+.credit-text {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  letter-spacing: 0.025em;
+  color: rgba(253, 230, 138, 0.86);
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(8, 3, 20, 0.92);
+  margin-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Screen 2: Santa Speech Card (Scrapbook Parchment Banner)
+   -------------------------------------------------------------------------- */
+.speech-wrap {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.speech-card {
+  position: relative;
+  width: 100%;
+  padding: 12px 18px 13px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffaf0 0%, #f6ebda 100%);
+  color: var(--ink);
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 12px 28px rgba(10, 4, 24, 0.45),
+    inset 0 0 0 3px rgba(212, 175, 55, 0.18);
+  text-align: center;
+  transition: transform 0.28s var(--ease-settle);
+}
+
+.speech-card.speaking {
+  transform: scale(1.02);
+  box-shadow:
+    0 0 24px rgba(246, 211, 101, 0.5),
+    0 12px 28px rgba(10, 4, 24, 0.45),
+    inset 0 0 0 3px rgba(185, 28, 44, 0.14);
+}
+
+.speech-label {
+  font-family: Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ruby);
+  margin-bottom: 2px;
+}
+
+.speech-message {
+  font-family: var(--font-hand);
+  font-size: clamp(1.32rem, 4.8vw, 1.62rem);
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Screen 3: Gift Quick-Tap Bar (Accessible 44px color-coded buttons)
+   -------------------------------------------------------------------------- */
+.gift-quick-bar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.gift-chip-btn {
+  appearance: none;
+  position: relative;
+  height: 46px;
+  min-width: 44px;
+  border-radius: 12px;
+  border: 2px solid rgba(253, 230, 138, 0.8);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.18s var(--ease-settle), opacity 0.2s ease, filter 0.2s ease;
+}
+
+.gift-chip-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.gift-chip-btn:active {
+  transform: scale(0.93);
+}
+
+.gift-chip-btn.opened {
+  opacity: 0.56;
+  filter: saturate(0.75);
+  border-style: dashed;
+}
+
+.gift-chip-btn .chip-check {
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Scrapbook Wish Card Modal (Slides up below the revealed 3D present)
+   -------------------------------------------------------------------------- */
+.wish-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 14px calc(18px + var(--safe-bottom));
+  background: linear-gradient(180deg, rgba(16, 7, 32, 0.08) 0%, rgba(16, 7, 32, 0.45) 100%);
+  animation: fadeIn 0.28s ease;
+}
+
+.wish-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px 22px 22px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at top right, rgba(212, 175, 55, 0.14), transparent 50%),
+    linear-gradient(180deg, #fffdf7 0%, #f5ebd9 100%);
+  color: var(--ink);
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 18px 46px rgba(8, 2, 20, 0.62),
+    inset 0 0 0 4px rgba(212, 175, 55, 0.16);
+  text-align: center;
+  animation: slideUpCard 0.4s var(--ease-settle);
+}
+
+.wish-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--ruby);
+  border-style: solid;
+  pointer-events: none;
+  opacity: 0.72;
+}
+.wc-tl { top: 9px; left: 9px; border-width: 2px 0 0 2px; border-top-left-radius: 6px; }
+.wc-tr { top: 9px; right: 9px; border-width: 2px 2px 0 0; border-top-right-radius: 6px; }
+.wc-bl { bottom: 9px; left: 9px; border-width: 0 0 2px 2px; border-bottom-left-radius: 6px; }
+.wc-br { bottom: 9px; right: 9px; border-width: 0 2px 2px 0; border-bottom-right-radius: 6px; }
+
+.wish-svg-wrap {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wish-kicker {
+  font-family: Georgia, serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--emerald);
+  margin-bottom: 2px;
+}
+
+.wish-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 7vw, 2.3rem);
+  font-weight: 700;
+  color: var(--ruby);
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.wish-text {
+  font-family: var(--font-hand);
+  font-size: clamp(1.38rem, 5.2vw, 1.68rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.wish-btn {
+  animation: none;
+  padding: 10px 26px;
+  min-height: 46px;
+}
+
+/* --------------------------------------------------------------------------
+   Fireworks Finale Overlay
+   -------------------------------------------------------------------------- */
+.finale-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 20px 16px calc(22px + var(--safe-bottom));
+  pointer-events: none;
+  animation: fadeIn 0.45s ease;
+}
+
+.finale-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 22px 22px 18px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(40, 16, 74, 0.9) 0%, rgba(12, 52, 46, 0.92) 100%);
+  border: 2px solid var(--gold-bright);
+  box-shadow:
+    0 0 40px rgba(246, 211, 101, 0.38),
+    0 18px 46px rgba(0, 0, 0, 0.58);
+  text-align: center;
+  pointer-events: auto;
+  animation: slideUpCard 0.48s var(--ease-settle);
+}
+
+.finale-card .wish-kicker {
+  color: var(--gold-soft);
+}
+
+.finale-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 8.5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff8db;
+  text-shadow: 0 3px 18px rgba(246, 211, 101, 0.48);
+  margin: 4px 0 8px;
+  text-wrap: balance;
+}
+
+.finale-sub {
+  font-family: var(--font-hand);
+  font-size: clamp(1.25rem, 4.8vw, 1.52rem);
+  color: rgba(248, 250, 252, 0.94);
+  margin-bottom: 16px;
+}
+
+.finale-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUpCard {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2D Fallback Mode (Complete Festive Experience when WebGL Fails)
+   -------------------------------------------------------------------------- */
+.fallback-2d {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(circle at 50% 25%, #4c1d95 0%, #1f103d 52%, #064e3b 100%);
+  overflow: hidden;
+}
+
+.snow-2d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fallback-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 128px 16px 156px;
+}
+
+.fb-panel {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fb-card-cover {
+  width: min(260px, 72vw);
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #b91c2c 0%, #7f1220 60%, #560d2a 100%);
+  border: 3px solid var(--gold-bright);
+  padding: 14px;
+  box-shadow:
+    0 24px 50px rgba(0, 0, 0, 0.55),
+    0 0 36px rgba(246, 211, 101, 0.28);
+  animation: fbFloat 4s ease-in-out infinite;
+}
+
+.fb-card-inner-frame {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  border: 1.5px solid rgba(253, 230, 138, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  text-align: center;
+}
+
+.fb-kicker {
+  font-family: Georgia, serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--gold-soft);
+  margin: 8px 0 6px;
+}
+
+.fb-cover-title {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  color: #fff7dc;
+  line-height: 1.08;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.fb-cover-sub {
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  color: #fde68a;
+  margin-top: 10px;
+}
+
+.fb-diorama {
+  width: 100%;
+  max-width: 340px;
+  background: linear-gradient(180deg, rgba(253, 247, 236, 0.96) 0%, rgba(235, 224, 206, 0.96) 100%);
+  border: 3px solid var(--gold);
+  border-radius: 20px;
+  padding: 16px 12px 10px;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.5);
+}
+
+.fb-santa-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  cursor: pointer;
+  display: block;
+}
+
+.fb-scene-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.fb-santa-arm {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: fbWave 1.2s ease-in-out infinite alternate;
+}
+
+.fb-santa-group.jumping {
+  animation: fbJump 0.6s var(--ease-settle);
+}
+
+@keyframes fbFloat {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-10px) rotate(1deg); }
+}
+
+@keyframes fbWave {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(22deg); }
+}
+
+@keyframes fbJump {
+  0%, 100% { transform: translate(148px, 36px); }
+  45% { transform: translate(148px, 14px); }
+}
+
+.fb-gift-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  width: 100%;
+  max-width: 330px;
+}
+
+.fb-gift-box {
+  appearance: none;
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-height: 82px;
+  border-radius: 14px;
+  border: 2px solid rgba(253, 230, 138, 0.85);
+  cursor: pointer;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.42);
+  transition: transform 0.2s var(--ease-settle), opacity 0.2s ease;
+}
+
+.fb-gift-box::before,
+.fb-gift-box::after {
+  content: '';
+  position: absolute;
+  background: var(--ribbon-color, #f6d365);
+  pointer-events: none;
+}
+
+.fb-gift-box::before {
+  width: 12px;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.fb-gift-box::after {
+  height: 12px;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.fb-gift-box.shaking {
+  animation: fbShake 0.48s ease;
+}
+
+.fb-gift-box.opened {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+.fb-gift-label {
+  position: relative;
+  z-index: 2;
+  background: rgba(18, 9, 34, 0.72);
+  color: #fef3c7;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(246, 211, 101, 0.75);
+}
+
+@keyframes fbShake {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-9deg) scale(1.06); }
+  45% { transform: rotate(9deg) scale(1.08); }
+  70% { transform: rotate(-6deg) scale(1.04); }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Tweaks (360px phones up to desktop)
+   -------------------------------------------------------------------------- */
+@media (max-width: 400px) {
+  .overlay-screen {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .speech-card {
+    padding: 10px 13px 11px;
+  }
+
+  .glow-cta {
+    padding: 11px 22px;
+    font-size: 1.32rem;
+  }
+
+  .gift-quick-bar {
+    gap: 6px;
+  }
+}
+
+@media (min-height: 760px) {
+  .overlay-screen {
+    padding-top: calc(70px + var(--safe-top));
+    padding-bottom: calc(22px + var(--safe-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb,
+  .glow-cta,
+  .fb-card-cover,
+  .fb-santa-arm {
+    animation: none !important;
+  }
+}
